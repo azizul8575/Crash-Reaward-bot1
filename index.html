@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CashReward App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        /* General Styles */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #121212;
+            color: #ffffff;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .container {
+            max-width: 450px;
+            margin: auto;
+            background-color: #1e1e1e;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+        /* Header */
+        header {
+            background-color: #121212;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #333;
+            flex-shrink: 0;
+        }
+        header h2 {
+            margin: 0;
+            color: #ff8c00;
+        }
+        .notification-icon {
+            position: relative;
+        }
+        .notification-icon .badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: red;
+            color: white;
+            font-size: 0.7em;
+            padding: 2px 6px;
+            border-radius: 50%;
+            display: none;
+        }
+        /* Main Content */
+        .content {
+            padding: 20px;
+            flex-grow: 1;
+            overflow-y: auto;
+            padding-bottom: 80px; /* Added for fixed nav bar */
+        }
+        .section-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #ff8c00;
+            margin-bottom: 15px;
+        }
+        .card {
+            background-color: #2c2c2c;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background-color: #333;
+            border-radius: 10px;
+            transition: background-color 0.3s;
+            cursor: pointer;
+        }
+        .task-item:hover {
+            background-color: #444;
+        }
+        .button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background-color: #ff8c00;
+            color: #fff;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .button:hover {
+            background-color: #e67e00;
+        }
+        /* Forms */
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            background-color: #333;
+            color: #fff;
+            border-radius: 10px;
+            box-sizing: border-box;
+            font-size: 1em;
+        }
+        /* Bottom Navigation */
+        .bottom-nav {
+            background-color: #121212;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            border-top: 1px solid #333;
+            flex-shrink: 0;
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 450px;
+            box-sizing: border-box;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #888;
+            text-decoration: none;
+            font-size: 0.9em; /* Larger font size */
+            transition: color 0.3s;
+            flex: 1;
+            padding: 10px;
+            margin: 0 5px;
+            border-radius: 10px;
+        }
+        .nav-item.active {
+            color: #ff8c00;
+            background-color: #2c2c2c;
+        }
+        /* Utility classes for pages */
+        .page {
+            display: none;
+            height: 100%;
+            flex-direction: column;
+        }
+        .page.active {
+            display: flex;
+        }
+        /* Full-screen popups */
+        .full-screen-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+        .popup-content {
+            background-color: #1e1e1e;
+            padding: 25px;
+            border-radius: 15px;
+            width: 90%;
+            max-height: 90%;
+            overflow-y: auto;
+            position: relative;
+        }
+        .popup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #444;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        .popup-header h3 {
+            margin: 0;
+            color: #ff8c00;
+        }
+        .close-btn {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 1.5em;
+            cursor: pointer;
+        }
+        .notification-item {
+            background-color: #2c2c2c;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+        .notification-item h4 {
+            margin: 0 0 5px 0;
+            color: #ff8c00;
+        }
+        .notification-item p {
+            margin: 0;
+            font-size: 0.9em;
+        }
+        /* Profile Page Styles */
+        .profile-btn {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #333;
+            color: #fff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .profile-btn:hover {
+            background-color: #444;
+        }
+        .profile-btn i {
+            color: #ff8c00;
+        }
+        .profile-btn span {
+            flex-grow: 1;
+            text-align: left;
+            margin-left: 15px;
+        }
+        .profile-header {
+            text-align: center;
+            position: relative;
+        }
+        .profile-header img {
+            border-radius: 50%;
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border: 3px solid #ff8c00;
+            margin-bottom: 10px;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .edit-profile-btn {
+            background: none;
+            border: none;
+            color: #ff8c00;
+            font-size: 1.2em;
+            cursor: pointer;
+            position: absolute;
+            right: 0;
+            top: 0;
+        }
+        .edit-icon {
+            margin-left: 10px;
+            color: #ff8c00;
+        }
+        /* New Loading Overlay */
+        #loadingOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1002;
+        }
+        /* Profile picture upload input */
+        #profilePicInput {
+            display: none;
+        }
+        .profile-pic-wrapper {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+        }
+        .profile-pic-wrapper .edit-icon {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            background-color: rgba(0,0,0,0.7);
+            border-radius: 50%;
+            padding: 5px;
+            font-size: 1em;
+        }
+    </style>
+</head>
+<body>
+    <div id="splashScreen" style="position: absolute; top:0; left:0; width:100%; height:100%; display:flex; flex-direction:column; justify-content:center; align-items:center; background-color: #121212; z-index: 1001;">
+        <i class="fa-solid fa-spinner fa-spin fa-3x" style="color:#ff8c00;"></i>
+        <p style="margin-top: 20px;">Loading...</p>
+    </div>
+    <div id="loadingOverlay">
+        <i class="fa-solid fa-spinner fa-spin fa-3x" style="color:#ff8c00;"></i>
+    </div>
+    <div class="container">
+        <div id="authPage" class="page">
+            <div class="content" style="display:flex; flex-direction:column; justify-content:center; align-items:center;">
+                <h2 style="text-align:center; color:#ff8c00; margin-bottom: 5px;">CashReward</h2>
+                <p style="text-align:center; color:#ccc; margin-top:0; font-size:0.9em;">Login or Sign Up to continue</p>
+                
+                <div id="signUpForm" class="card" style="width: 100%;">
+                    <h3 style="text-align:center;">Sign Up</h3>
+                    <div class="form-group"><input type="text" id="regName" placeholder="Your Name"></div>
+                    <div class="form-group"><input type="email" id="regEmail" placeholder="Your Email"></div>
+                    <div class="form-group"><input type="password" id="regPassword" placeholder="Password"></div>
+                    <div class="form-group"><input type="text" id="referralCode" placeholder="Referral Code (Optional)"></div>
+                    <button class="button" onclick="signUpUser()">Sign Up</button>
+                    <div class="toggle-link" style="text-align:center; margin-top:10px;">Already have an account? <a href="#" onclick="showLoginForm()">Login</a></div>
+                </div>
+                <div id="loginForm" class="card" style="width: 100%; display:none;">
+                    <h3 style="text-align:center;">Login</h3>
+                    <div class="form-group"><input type="email" id="loginEmail" placeholder="Your Email"></div>
+                    <div class="form-group"><input type="password" id="loginPassword" placeholder="Password"></div>
+                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                        <input type="checkbox" id="rememberMe" style="width: auto; margin-right: 10px;">
+                        <label for="rememberMe" style="font-size: 0.9em; cursor: pointer;">Remember Me</label>
+                    </div>
+                    <button class="button" onclick="loginUser()">Login</button>
+                    <div class="toggle-link" style="text-align:center; margin-top:10px;">Don't have an account? <a href="#" onclick="showSignUpForm()">Sign Up</a></div>
+                </div>
+            </div>
+        </div>
+        <div id="mainApp" class="page">
+            <div id="homePage" class="page active">
+                <header>
+                    <h2 style="color:#fff;">CashReward</h2>
+                    <div class="notification-icon" onclick="showNotificationPopup()">
+                        <i class="fa-regular fa-bell"></i>
+                        <span id="notificationBadge" class="badge"></span>
+                    </div>
+                </header>
+                <div class="content">
+                    <div class="card">
+                        <h2>Your Balance</h2>
+                        <h1><span id="userBalance">0</span> <span>Coins</span></h1>
+                        <button class="button" style="width:auto; padding: 10px 20px;" onclick="showPage('walletPage', document.querySelector('.bottom-nav .nav-item:nth-child(2)'))">Withdraw</button>
+                    </div>
+                    <h3 class="section-title">Daily Tasks</h3>
+                    <div class="ad-count">Ads Remaining: <span id="adsLeft">0</span></div>
+                    <div class="card">
+                        <div class="task-item">
+                            <h3><i class="fa-solid fa-play"></i> Watch Ad</h3>
+                            <div class="reward-info">
+                                <span>+<span id="adRewardDisplay">0</span> Coins</span>
+                                <button class="button" style="width:auto; padding: 8px 15px;" onclick="startAdTask()">Claim</button>
+                            </div>
+                        </div>
+                        <div id="ad-container" style="margin: 10px 0;">
+                            <script src='//libtl.com/sdk.js' data-zone='9826081' data-sdk='show_9826081'></script>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="walletPage" class="page">
+                <header><h2 style="color:#fff;">My Wallet</h2></header>
+                <div class="content">
+                    <div class="card">
+                        <h3>Current Balance: <span id="walletBalance">0</span> Coins</h3>
+                        <p style="font-size: 0.9em; color:#ccc;">Min. Withdrawal: <span id="minWithdrawalDisplay">0</span> Coins</p>
+                        <p style="font-size: 0.9em; color:#ccc;"><span id="coinsToTakaDisplay">0</span> Coins = 1 BDT</p>
+                    </div>
+                    <h3 class="section-title">Withdrawal Request</h3>
+                    <div class="card">
+                        <div class="form-group"><input type="number" id="withdrawAmount" placeholder="Enter Amount in Coins"></div>
+                        <div class="form-group">
+                            <select id="paymentMethod">
+                                <option value="">Select Method</option>
+                                <option value="bKash">bKash</option>
+                                <option value="Nagad">Nagad</option>
+                                <option value="Rocket">Rocket</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><input type="text" id="paymentNumber" placeholder="Your Number"></div>
+                        <button class="button" onclick="requestWithdrawal()">Submit Request</button>
+                    </div>
+                </div>
+            </div>
+            <div id="referPage" class="page">
+                <header><h2 style="color:#fff;">Refer & Earn</h2></header>
+                <div class="content">
+                    <div class="card">
+                        <h3 style="color:#ff8c00;">Your Referral Code</h3>
+                        <div style="display:flex; justify-content:space-between; align-items:center; background:#333; padding:15px; border-radius:10px;">
+                            <span id="referralCodeDisplay" style="font-size:1.5em; color:#ff8c00;"></span>
+                            <button onclick="copyReferralCode()" style="background:none; border:none; color:#ff8c00; font-size:1.2em; cursor:pointer;"><i class="fa-solid fa-copy"></i></button>
+                        </div>
+                        <p style="text-align:center; font-size:0.9em; color:#ccc; margin-top:10px;">Share this code with your friends.</p>
+                        <button class="button" style="margin-top:10px;" onclick="shareReferralCode()">Share Your Code</button>
+                    </div>
+                </div>
+            </div>
+            <div id="profilePage" class="page">
+                <header><h2 style="color:#fff;">Profile</h2></header>
+                <div class="content">
+                    <div class="card profile-header">
+                        <div class="profile-pic-wrapper" onclick="document.getElementById('profilePicInput').click()">
+                            <img id="profilePicture" src="https://placehold.co/100x100/36454F/FFFFFF?text=Anime" alt="Profile Picture">
+                            <i class="fa-solid fa-camera edit-icon"></i>
+                        </div>
+                        <input type="file" id="profilePicInput" accept="image/*" onchange="uploadProfilePicture()">
+                        <h3 id="profileName" style="display: inline-block;"></h3>
+                        <p id="profileEmail" style="color:#ccc; margin-top:0;"></p>
+                    </div>
+                    <div class="card">
+                        <div class="profile-btn">
+                            <i class="fa-solid fa-id-card-clip"></i><span>Your User ID</span><span id="shortUidDisplay"></span>
+                        </div>
+                        <div class="profile-btn" onclick="showPage('referPage', document.querySelector('.bottom-nav .nav-item:nth-child(3)'))">
+                            <i class="fa-solid fa-user-group"></i><span>Refer & Earn</span>
+                        </div>
+                        <div class="profile-btn" onclick="showPage('walletPage', document.querySelector('.bottom-nav .nav-item:nth-child(2)'))">
+                            <i class="fa-solid fa-wallet"></i><span>Withdraw</span>
+                        </div>
+                        <div class="profile-btn" onclick="showResetPasswordPopup()">
+                            <i class="fa-solid fa-key"></i><span>Reset Password</span>
+                        </div>
+                        <div class="profile-btn" onclick="logoutUser()">
+                            <i class="fa-solid fa-right-from-bracket"></i><span>Logout</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="bottom-nav">
+                <a href="#" class="nav-item active" onclick="showPage('homePage', this)"><i class="fa-solid fa-house"></i><span>Home</span></a>
+                <a href="#" class="nav-item" onclick="showPage('walletPage', this)"><i class="fa-solid fa-wallet"></i><span>Wallet</span></a>
+                <a href="#" class="nav-item" onclick="showPage('referPage', this)"><i class="fa-solid fa-user-group"></i><span>Refer</span></a>
+                <a href="#" class="nav-item" onclick="showPage('profilePage', this)"><i class="fa-solid fa-user"></i><span>Profile</span></a>
+            </div>
+        </div>
+        <div id="notificationPopup" class="full-screen-popup">
+            <div class="popup-content">
+                <div class="popup-header">
+                    <h3>Notifications</h3>
+                    <button class="close-btn" onclick="hideNotificationPopup()">&times;</button>
+                </div>
+                <div id="notificationList">
+                    <p style="text-align:center; color:#aaa;">No notifications.</p>
+                </div>
+            </div>
+        </div>
+        <div id="resetPasswordPopup" class="full-screen-popup">
+            <div class="popup-content">
+                <h3>Reset Password</h3>
+                <p>Enter your new password.</p>
+                <div class="form-group"><input type="password" id="newPassword" placeholder="New Password"></div>
+                <div class="form-group"><input type="password" id="confirmPassword" placeholder="Confirm Password"></div>
+                <button class="button" onclick="resetPassword()">Reset Password</button>
+                <button class="button secondary" style="background-color:#555; margin-top: 10px;" onclick="hideResetPasswordPopup()">Cancel</button>
+            </div>
+        </div>
+    </div>
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-storage.js"></script>
+    <script src='//libtl.com/sdk.js' data-zone='9831400' data-sdk='show_9831400'></script>
+    <script>
+        // Step 1: Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyAgX1un_ISQLJeopDcHW3vWWuTSYwXwN9s",
+            authDomain: "cashrewardbot.firebaseapp.com",
+            databaseURL: "https://cashrewardbot-default-rtdb.firebaseio.com",
+            projectId: "cashrewardbot",
+            storageBucket: "cashrewardbot.firebasestorage.app",
+            messagingSenderId: "871297227609",
+            appId: "1:871297227609:web:0b197f183308e0e0baca48"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const database = firebase.database();
+        const storage = firebase.storage();
+        const usersRef = database.ref('users');
+        const withdrawalsRef = database.ref('withdrawals');
+        const notificationsRef = database.ref('notifications');
+        const settingsRef = database.ref('settings');
+
+        const AD_REWARD_DEFAULT = 50;
+        const DAILY_AD_LIMIT_DEFAULT = 10;
+        const MIN_WITHDRAW_DEFAULT = 2000;
+        const COINS_TO_TAKA_DEFAULT = 200;
+
+        let adReward = AD_REWARD_DEFAULT;
+        let dailyAdLimit = DAILY_AD_LIMIT_DEFAULT;
+        let minWithdrawalCoins = MIN_WITHDRAW_DEFAULT;
+        let coinsToTaka = COINS_TO_TAKA_DEFAULT;
+        
+        // Step 2: UI and Navigation Functions with Loading
+        function showLoading() {
+            document.getElementById('loadingOverlay').style.display = 'flex';
+        }
+        function hideLoading() {
+            document.getElementById('loadingOverlay').style.display = 'none';
+        }
+        function showCustomAlert(title, message) {
+            showLoading();
+            setTimeout(() => {
+                hideLoading();
+                const popup = document.getElementById('customAlert'); // Assuming you have a custom alert popup
+                if (popup) {
+                    document.getElementById('alertTitle').innerText = title;
+                    document.getElementById('alertMessage').innerText = message;
+                    popup.style.display = 'flex';
+                } else {
+                    alert(`${title}\n${message}`); // Fallback to browser alert
+                }
+            }, 1000);
+        }
+        function hideCustomAlert() {
+            const popup = document.getElementById('customAlert');
+            if (popup) {
+                popup.style.display = 'none';
+            }
+        }
+        function showPage(pageId, navItem) {
+            showLoading();
+            setTimeout(() => {
+                hideLoading();
+                document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+                document.getElementById(pageId).classList.add('active');
+                document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+                if (navItem) {
+                    navItem.classList.add('active');
+                }
+            }, 1000);
+        }
+        function showLoginForm() {
+            document.getElementById('signUpForm').style.display = 'none';
+            document.getElementById('loginForm').style.display = 'block';
+        }
+        function showSignUpForm() {
+            document.getElementById('signUpForm').style.display = 'block';
+            document.getElementById('loginForm').style.display = 'none';
+        }
+        function showNotificationPopup() {
+            showLoading();
+            setTimeout(() => {
+                hideLoading();
+                document.getElementById('notificationPopup').style.display = 'flex';
+                document.getElementById('notificationBadge').style.display = 'none';
+                const user = auth.currentUser;
+                if(user) {
+                    notificationsRef.child(user.uid).once('value', snapshot => {
+                        snapshot.forEach(child => {
+                            notificationsRef.child(user.uid).child(child.key).update({ read: true });
+                        });
+                    });
+                }
+            }, 1000);
+        }
+        function hideNotificationPopup() {
+            document.getElementById('notificationPopup').style.display = 'none';
+        }
+        function showResetPasswordPopup() {
+            showLoading();
+            setTimeout(() => {
+                hideLoading();
+                document.getElementById('resetPasswordPopup').style.display = 'flex';
+            }, 1000);
+        }
+        function hideResetPasswordPopup() {
+            document.getElementById('resetPasswordPopup').style.display = 'none';
+        }
+        function generateReferralCode() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let result = '';
+            for (let i = 0; i < 6; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return result;
+        }
+        function generateShortUid() {
+            return Math.floor(1000000 + Math.random() * 9000000).toString();
+        }
+
+        // Upload Profile Picture functionality
+        async function uploadProfilePicture() {
+            showLoading();
+            const user = auth.currentUser;
+            if (!user) {
+                hideLoading();
+                return showCustomAlert('Error', 'Please log in to upload a profile picture.');
+            }
+
+            const file = document.getElementById('profilePicInput').files[0];
+            if (!file) {
+                hideLoading();
+                return showCustomAlert('Error', 'No file selected.');
+            }
+
+            const storageRef = storage.ref(`profile_pictures/${user.uid}/${file.name}`);
+            try {
+                const snapshot = await storageRef.put(file);
+                const downloadURL = await snapshot.ref.getDownloadURL();
+                
+                await usersRef.child(user.uid).update({
+                    profilePic: downloadURL
+                });
+                document.getElementById('profilePicture').src = downloadURL;
+                hideLoading();
+                showCustomAlert('Success', 'Profile picture updated successfully!');
+            } catch (error) {
+                hideLoading();
+                showCustomAlert('Error', 'Failed to upload profile picture: ' + error.message);
+            }
+        }
+
+        // Step 3: Authentication Logic
+        async function signUpUser() {
+            showLoading();
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const name = document.getElementById('regName').value;
+            const referralCodeInput = document.getElementById('referralCode').value;
+            if (!email || !password || !name) {
+                hideLoading();
+                return showCustomAlert('Error', 'Please fill in all fields.');
+            }
+            try {
+                const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                const user = userCredential.user;
+                const newReferralCode = generateReferralCode();
+                const newShortUid = generateShortUid();
+                let initialBalance = 50;
+                let referredBy = null;
+                if (referralCodeInput) {
+                    const referrerSnapshot = await usersRef.orderByChild('referralCode').equalTo(referralCodeInput).once('value');
+                    if (referrerSnapshot.exists()) {
+                        const referrerUid = Object.keys(referrerSnapshot.val())[0];
+                        await usersRef.child(referrerUid).transaction((currentData) => {
+                            if (currentData) currentData.balance = (currentData.balance || 0) + 100;
+                            return currentData;
+                        });
+                        initialBalance += 100;
+                        referredBy = referrerUid;
+                        await sendNotificationToUser(referrerUid, 'New Referral!', `A new user signed up with your referral code and you received 100 coins.`);
+                    }
+                }
+                await usersRef.child(user.uid).set({
+                    name: name,
+                    email: email,
+                    shortUid: newShortUid,
+                    balance: initialBalance,
+                    referralCode: newReferralCode,
+                    referredBy: referredBy,
+                    adsWatched: 0,
+                    adsAllowedToday: DAILY_AD_LIMIT_DEFAULT,
+                    profilePic: 'https://placehold.co/100x100/36454F/FFFFFF?text=Anime'
+                });
+                await sendNotificationToUser(user.uid, 'Welcome!', 'Welcome to CashReward! Start earning coins by completing daily tasks.');
+                hideLoading();
+                showCustomAlert('Success', 'Sign up successful! Please log in.');
+                showLoginForm();
+            } catch (error) {
+                hideLoading();
+                showCustomAlert('Error', 'Error: ' + error.message);
+            }
+        }
+        async function loginUser() {
+            showLoading();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const rememberMe = document.getElementById('rememberMe').checked;
+            try {
+                if (rememberMe) {
+                    await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+                } else {
+                    await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+                }
+                await auth.signInWithEmailAndPassword(email, password);
+                hideLoading();
+                showPage('homePage', document.querySelector('.bottom-nav .nav-item:first-child'));
+                loadUserData();
+                loadNotificationsForUser();
+                loadSettings();
+            } catch (error) {
+                hideLoading();
+                showCustomAlert('Login Failed', 'Error: ' + error.message);
+            }
+        }
+        function logoutUser() {
+            showLoading();
+            setTimeout(() => {
+                auth.signOut().then(() => {
+                    hideLoading();
+                    showCustomAlert('Success', 'Successfully logged out!');
+                    document.getElementById('mainApp').style.display = 'none';
+                    document.getElementById('authPage').style.display = 'flex';
+                }).catch((error) => {
+                    hideLoading();
+                    showCustomAlert('Logout Failed', 'Error: ' + error.message);
+                });
+            }, 1000);
+        }
+        async function resetPassword() {
+            showLoading();
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            if (newPassword !== confirmPassword) {
+                hideLoading();
+                return showCustomAlert('Error', 'Passwords do not match.');
+            }
+            if (newPassword.length < 6) {
+                hideLoading();
+                return showCustomAlert('Error', 'Password must be at least 6 characters long.');
+            }
+            const user = auth.currentUser;
+            if (user) {
+                try {
+                    await user.updatePassword(newPassword);
+                    hideLoading();
+                    showCustomAlert('Success', 'Password reset successfully!');
+                    hideResetPasswordPopup();
+                } catch (error) {
+                    hideLoading();
+                    showCustomAlert('Error', 'Failed to reset password. Please log in again and try.');
+                }
+            }
+        }
+
+        // Step 4: Data & App Logic
+        function loadSettings() {
+            settingsRef.on('value', (snapshot) => {
+                const settings = snapshot.val();
+                if (settings) {
+                    adReward = settings.adReward || AD_REWARD_DEFAULT;
+                    dailyAdLimit = settings.dailyAdLimit || DAILY_AD_LIMIT_DEFAULT;
+                    minWithdrawalCoins = settings.minWithdrawalCoins || MIN_WITHDRAW_DEFAULT;
+                    coinsToTaka = settings.coinsToTaka || COINS_TO_TAKA_DEFAULT;
+
+                    document.getElementById('adRewardDisplay').innerText = adReward;
+                    document.getElementById('minWithdrawalDisplay').innerText = minWithdrawalCoins;
+                    document.getElementById('coinsToTakaDisplay').innerText = coinsToTaka;
+                }
+            });
+        }
+        
+        function loadUserData() {
+            const user = auth.currentUser;
+            if (user) {
+                const userProfileRef = usersRef.child(user.uid);
+                userProfileRef.on('value', (snapshot) => {
+                    const data = snapshot.val();
+                    if (data) {
+                        document.getElementById('userBalance').innerText = data.balance || 0;
+                        document.getElementById('walletBalance').innerText = data.balance || 0;
+                        document.getElementById('profileName').innerText = data.name;
+                        document.getElementById('profileEmail').innerText = data.email;
+                        document.getElementById('referralCodeDisplay').innerText = data.referralCode || 'N/A';
+                        document.getElementById('shortUidDisplay').innerText = data.shortUid || 'N/A';
+                        document.getElementById('profilePicture').src = data.profilePic || 'https://placehold.co/100x100/36454F/FFFFFF?text=Anime';
+                        const adsLeft = (data.adsAllowedToday || dailyAdLimit) - (data.adsWatched || 0);
+                        document.getElementById('adsLeft').innerText = adsLeft >= 0 ? adsLeft : 0;
+                    }
+                });
+            }
+        }
+        async function startAdTask() {
+            showLoading();
+            const user = auth.currentUser;
+            if (!user) {
+                hideLoading();
+                return showCustomAlert('Error', 'Please log in to perform this task.');
+            }
+            const userSnapshot = await usersRef.child(user.uid).once('value');
+            const userData = userSnapshot.val();
+            const adsWatched = userData.adsWatched || 0;
+            const adsAllowedToday = userData.adsAllowedToday || dailyAdLimit;
+            if (adsWatched >= adsAllowedToday) {
+                hideLoading();
+                showCustomAlert('Limit Reached', 'You have completed all tasks for today. Please try again tomorrow!');
+                return;
+            }
+            setTimeout(() => {
+                hideLoading();
+                showCustomAlert('Ad Loading', 'Please wait...');
+                show_9831400().then(async () => {
+                    await updateBalance(adReward);
+                    await usersRef.child(user.uid).update({ 
+                        adsWatched: adsWatched + 1
+                    });
+                    hideCustomAlert();
+                    showCustomAlert('Task Successful', `You earned ${adReward} coins!`);
+                }).catch(e => {
+                    hideCustomAlert();
+                    showCustomAlert('Ad Error', 'There was an error loading the ad. Please try again.');
+                });
+            }, 1000);
+        }
+        async function updateBalance(amount) {
+            const user = auth.currentUser;
+            if (user) {
+                const userProfileRef = usersRef.child(user.uid);
+                await userProfileRef.transaction((currentData) => {
+                    if (currentData) {
+                        currentData.balance = (currentData.balance || 0) + amount;
+                    }
+                    return currentData;
+                });
+            }
+        }
+        async function requestWithdrawal() {
+            showLoading();
+            const user = auth.currentUser;
+            if (!user) {
+                hideLoading();
+                return showCustomAlert('Error', 'Please log in to withdraw.');
+            }
+            const amount = parseFloat(document.getElementById('withdrawAmount').value);
+            const method = document.getElementById('paymentMethod').value;
+            const paymentNumber = document.getElementById('paymentNumber').value;
+            const takaAmount = amount / coinsToTaka;
+            if (isNaN(amount) || amount < minWithdrawalCoins || !method || !paymentNumber) {
+                hideLoading();
+                showCustomAlert('Error', 'Please fill in all withdrawal details and ensure you have the minimum coin amount.');
+                return;
+            }
+            const userDataSnapshot = await usersRef.child(user.uid).once('value');
+            const currentBalance = userDataSnapshot.val().balance || 0;
+            if (amount > currentBalance) {
+                hideLoading();
+                showCustomAlert('Error', 'You do not have sufficient balance.');
+                return;
+            }
+            await usersRef.child(user.uid).transaction((currentData) => {
+                if (currentData) currentData.balance = currentData.balance - amount;
+                return currentData;
+            });
+            await withdrawalsRef.push({
+                userId: user.uid,
+                userEmail: user.email,
+                amount: amount,
+                takaAmount: takaAmount,
+                method: method,
+                paymentNumber: paymentNumber,
+                timestamp: firebase.database.ServerValue.TIMESTAMP,
+                status: 'pending'
+            });
+            hideLoading();
+            showCustomAlert('Success', 'Withdrawal request submitted successfully! It will be processed soon.');
+            document.getElementById('withdrawAmount').value = '';
+            document.getElementById('paymentNumber').value = '';
+        }
+        async function sendNotificationToUser(uid, title, body) {
+            await notificationsRef.child(uid).push({
+                title: title,
+                body: body,
+                timestamp: firebase.database.ServerValue.TIMESTAMP,
+                read: false
+            });
+        }
+        function loadNotificationsForUser() {
+            const user = auth.currentUser;
+            if (!user) return;
+            notificationsRef.child(user.uid).on('value', (snapshot) => {
+                const notifications = snapshot.val();
+                const notificationList = document.getElementById('notificationList');
+                notificationList.innerHTML = '';
+                let unreadCount = 0;
+                if (notifications) {
+                    const sortedNotifications = Object.keys(notifications).map(key => ({...notifications[key], id: key})).sort((a, b) => b.timestamp - a.timestamp);
+                    sortedNotifications.forEach(notif => {
+                        if (!notif.read) unreadCount++;
+                        const item = `
+                            <div class="notification-item">
+                                <h4>${notif.title}</h4>
+                                <p>${notif.body}</p>
+                                <small>${new Date(notif.timestamp).toLocaleString()}</small>
+                            </div>
+                        `;
+                        notificationList.innerHTML += item;
+                    });
+                } else {
+                    notificationList.innerHTML = '<p style="text-align:center; color:#aaa;">কোনো নোটিফিকেশন নেই।</p>';
+                }
+                if (unreadCount > 0) {
+                    document.getElementById('notificationBadge').innerText = unreadCount;
+                    document.getElementById('notificationBadge').style.display = 'block';
+                } else {
+                    document.getElementById('notificationBadge').style.display = 'none';
+                }
+            });
+        }
+        function copyReferralCode() {
+            const referralCodeElement = document.getElementById('referralCodeDisplay');
+            const referralCode = referralCodeElement.innerText;
+            navigator.clipboard.writeText(referralCode).then(() => {
+                showCustomAlert('Copied!', 'Referral code copied to clipboard.');
+            }).catch(err => {
+                showCustomAlert('Error', 'Failed to copy referral code.');
+                console.error('Failed to copy text: ', err);
+            });
+        }
+        function shareReferralCode() {
+            const referralCode = document.getElementById('referralCodeDisplay').innerText;
+            const shareText = `Join CashReward and earn coins! Use my referral code: ${referralCode}`;
+            if (navigator.share) {
+                navigator.share({
+                    title: 'CashReward App',
+                    text: shareText,
+                    url: window.location.href
+                }).catch(error => {
+                    showCustomAlert('Error', 'Failed to share: ' + error.message);
+                });
+            } else {
+                showCustomAlert('Info', 'Web Share API is not supported in this browser. You can manually copy the code.');
+            }
+        }
+        // Step 5: Initial State Check (Important for Auto-Login Fix)
+        auth.onAuthStateChanged((user) => {
+            document.getElementById('splashScreen').style.display = 'none';
+            if (user) {
+                document.getElementById('authPage').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'flex';
+                loadSettings();
+                loadUserData();
+                loadNotificationsForUser();
+            } else {
+                document.getElementById('authPage').style.display = 'flex';
+                document.getElementById('mainApp').style.display = 'none';
+                showSignUpForm();
+            }
+        });
+    </script>
+</body>
+</html>
